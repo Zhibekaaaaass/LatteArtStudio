@@ -25,3 +25,12 @@ keystore*.txt
 .DS_Store
 Thumbs.db
 *.slnx
+
+.utmp/
+*.apk
+*.aab
+*.idsig
+
+Assets/Resources/BillingMode.json*
+Assets/Resources/PerformanceTestRunInfo.json*
+Assets/Resources/PerformanceTestRunSettings.json*
