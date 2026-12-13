@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34d78ad76c1279b4ea8e54131666555b, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: Assembly-CSharp::LatteArt.GameConfig
+  brushMax: 0.115
+  brushMin: 0.04
+  speedForThinBrush: 1.8
+  poolingBonus: 0.05
+  poolingStillSpeed: 0.2
+  poolingRamp: 1.2
+  spillPenalty: 0.6
+  levels:
+  - {fileID: 11400000, guid: 6b752cda4214fea4d8bdeb2928b93813, type: 2}
+  - {fileID: 11400000, guid: d85b9284a0660d64e9497eaf13866bc0, type: 2}
+  - {fileID: 11400000, guid: a3b7e1981948a17489b184d4f33d0e4a, type: 2}
+  - {fileID: 11400000, guid: 48936bd88aa4d76489e43d84c677baa8, type: 2}
+  - {fileID: 11400000, guid: d909939c577b6404493cf33adfc4f25d, type: 2}
+  - {fileID: 11400000, guid: 741bae8ba3c5b3d438314308f5aa5e50, type: 2}
+  - {fileID: 11400000, guid: 08091d64b3310dd48ba4f232e8a6eda6, type: 2}
+  - {fileID: 11400000, guid: bc3a3dfdbdf519e4f898069c963f3d41, type: 2}
+  - {fileID: 11400000, guid: 88782e28f5dd57047a6623fa8bcbaa80, type: 2}
