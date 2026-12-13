@@ -38,12 +38,10 @@ namespace LatteArt
         static Font LoadFont()
         {
             Font f = null;
-            try { f = Font.CreateDynamicFontFromOSFont(new[] { "Roboto", "Noto Sans", "Arial", "Helvetica" }, 48); } catch { }
-            if (f == null) { try { f = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); } catch { } }
+            try { f = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); } catch { }
+            if (f == null) { try { f = Font.CreateDynamicFontFromOSFont(new[] { "Roboto", "Noto Sans", "Arial", "Helvetica" }, 48); } catch { } }
             return f;
         }
-
-        // ---------------- layout helpers ----------------
         public static RectTransform Node(string name, Transform parent)
         {
             var g = new GameObject(name, typeof(RectTransform));
