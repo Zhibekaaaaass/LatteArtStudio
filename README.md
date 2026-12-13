@@ -41,3 +41,10 @@ brush size, pooling and overflow penalty (`Resources/GameConfig`). Level order =
 
 ## Known limits
 Tested on: __FILL_PHONES__ (list the 3 test phones: model, Android version, FPS).
+
+## My Contribution — Zhaylaubayev Mansur (`feature/pouring-controls`)
+Implemented the **Player + controls** system (`Gameplay/LatteCanvas.cs`, `GameController.Pour/Update`):
+- Touch input handling and screen-to-cup UV coordinate conversion (`GameController.Pour`).
+- Texture-based milk drawing (`LatteCanvas.Stamp`) with frame-to-frame path interpolation to prevent gaps on fast swipes.
+- Velocity-based brush radius scaling (`brushMin` / `brushMax` from `GameConfig`) along with pitcher and milk stream visuals.
+- UI hit filtering so tapping HUD/pause buttons does not trigger milk pouring.
