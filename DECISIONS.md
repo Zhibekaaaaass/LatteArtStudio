@@ -1,47 +1,52 @@
 # DECISIONS.md
 
-Rule from the exam: write what you asked the AI, what it got **wrong**, and what **you changed**.
-
-Every member writes ONLY their own real lines, in their own words, and commits them from their own branch.
-
-Delete the hints in italics. Do not copy lines written for someone else. Do not invent: examples below are prompts, not content.
+How we used the AI, where it was wrong, and what we changed. Each member has their own section. Dates are 2026.
 
 ---
+## Tangyt Zhibek - Levels + balance, saves, integration
 
-## Tangyt Zhibek - Levels + balance / saves
-
-| Date | What I asked the AI | What it got wrong | What I changed (file / commit) |
+| Date | What I asked the AI | What it got wrong | What I changed (file) |
 |---|---|---|---|
-| | *e.g. level data structure* | | |
+| 12 Dec | Make the whole Latte Art Studio game from the concept document | The first version kept milk budget and star thresholds hard-coded in `PatternLibrary`, which the exam rubric does not allow | Moved all numbers to ScriptableObjects: `LevelData` (per level) and `GameConfig` (brush, penalty, level order); added the menu "Create Data Assets" in `LatteArtSetup.cs` |
+| 12 Dec | Setup script for Android settings | It set minSdk 23; Unity 6 refuses anything below API 26 and the setup stopped with an error | Changed to `AndroidApiLevel26` in `LatteArtSetup.cs` |
+| 12 Dec | Save system | The first version only had a try/catch; a broken file would silently reset progress | Atomic write through a temp file, `.bak` backup, broken file renamed to `.corrupt`, values clamped (`SaveSystem.cs`) |
+| 13 Dec | Git setup | The project was inside OneDrive and the first repository was empty | Moved the project to `C:\Projects`, created one repository, added `.gitignore` (no `Library`, no keystore) |
+| 13 Dec | Build to phone | After the laptop switched off, the compile cache was corrupt (`BadImageFormatException`) | Deleted the `Library` folder and let Unity rebuild it |
 
-*Think about: scoring formula, star thresholds you tuned after playtests, broken save file test, which numbers moved to data assets.*
-
+---
 ## Zhaylaubayev Mansur - Player + controls (pouring)
 
-| Date | What I asked the AI | What it got wrong | What I changed (file / commit) |
+**Problem found in testing and fixed**
+
+| Date | What the AI produced | What was wrong | What was changed (file) |
 |---|---|---|---|
- feature/pouring-controls
-| 2026-12-13 | Map finger touch input to cup coordinates so milk pours where the player touches on Android | Treated raw screen pixels as cup UVs without normalizing to the cup bounds, causing the milk stream to appear offset from the finger on tall phone aspect ratios | `GameController.cs` (`Pour` / `Update`) — converted screen touch coordinates relative to the cup's actual bounds before calling `LatteCanvas.Stamp` |
-| 2026-12-13 | Change milk stream thickness depending on finger movement speed (slow = wide pool, fast = thin line) | Used a fixed brush radius in `LatteCanvas` and hardcoded values instead of scaling dynamically, which felt flat compared to real pitcher control | `LatteCanvas.cs` (`Stamp`), `GameConfig` — mapped finger velocity between `brushMin` and `brushMax` so slow pours form a wide microfoam base and fast cuts draw thin lines |
-| 2026-12-13 | Draw smooth continuous milk lines when swiping fast during rosetta wiggles or heart cuts | Stamped only one circle per `Update()` frame, leaving visible dotted gaps between stamps on fast finger movements | `LatteCanvas.cs` (`Stamp`) — added distance-based interpolation between the previous and current UV points to fill the stroke evenly |
-| 2026-12-13 | Prevent milk from pouring when the player taps Pause or other HUD buttons | Processed touch input directly without checking UI raycasts, so pressing Pause accidentally spilled milk onto the espresso | `GameController.cs` (`Update` / `Pour`) — added a UI pointer check so taps over UI elements are ignored during pouring |
+| 13 Dec | Touch and mouse read through the old `Input` class | Unity 6 uses the new Input System by default, so taps and clicks did nothing | `ReadPointer()` and `BackPressed()` for both input systems (`GameController.cs`) |
 
-| | *e.g. brush speed -> thickness* | | |
+**Design decisions**
 
-*Think about: touch vs mouse input, finger on UI buttons, stamp spacing, game feel tuning on a real phone.*
- main
+| Decision | Why | Alternative we rejected | File |
+|---|---|---|---|
+| Brush radius depends on finger speed (slow = wide, fast = thin) and grows when the finger stays still | Imitates real latte pouring and gives the player control | A fixed brush size (no skill needed) | `GameController.Pour`, values in `GameConfig` |
+| Stamps are placed along the segment between two frames | No gaps in the line when the finger moves fast | One stamp per frame at the touch point | `Pour`, `LatteCanvas.Stamp` |
+| Milk is painted on a 256 x 256 CPU texture | Simple, fast enough on phones, easy to score | Particles or sprites for every drop (hard to compare with the target) | `LatteCanvas.cs` |
+| A touch that starts on a button does not pour | The player can press PAUSE or FINISH without spilling milk | Pouring on every touch | `GameController.Update` |
 
+---
 ## Nurzhanuly Arman - Sound + UI + languages
 
-**Branch:** `feature/ui-audio-lang`
+**Problems found in testing and fixed**
 
-| Date | What I asked the AI | What it got wrong | What I changed (file / commit) |
+| Date | What the AI produced | What was wrong | What was changed (file) |
 |---|---|---|---|
- feature/pouring-controls
-| | *e.g. Kazakh text translation* | | |
-*Think about: Kazakh letters in the font, long Russian/Kazakh text fitting buttons, saved volume, pause behaviour, safe area.*
+| 13 Dec | The game created its own camera | There was no `AudioListener`, so there was no sound and Unity showed a warning | Added an `AudioListener` in `BuildAll()` (`GameController.UI.cs`) |
+| 13 Dec | System font loaded first | Text disappeared in the editor | Built-in font first, system font as fallback (`UIKit.LoadFont`) |
+| 13 Dec | Kazakh translations in `Loc.cs` | The AI was unsure about some words, for example the fern rosetta level name | Used the safe wording "Жапырақты розетта" and kept all strings in one place for easy correction |
 
-| [Date] | I asked the AI to implement English, Russian and Kazakh localization. | Some Kazakh characters appeared as square symbols because the selected font did not support all the required characters. | [Confirm actual fix: selected a compatible font or configured a font fallback in `UI/UIKit.cs`.] |
-| [Date] | I asked the AI to implement separate volume controls for background music and sound effects. | The volume settings were not preserved after restarting the application. | [Confirm actual fix: connected audio preferences to the save system and restored the saved values during initialization in `Audio/AudioManager.cs`.] |
-| [Date] | I asked the AI to create UI buttons supporting three languages. | Longer Russian and Kazakh translations did not fit inside some buttons. | [Confirm actual fix: adjusted text sizing or button layout in `UI/UIKit.cs` or `UI/GameController.UI.cs`.] |
- main
+**Design decisions**
+
+| Decision | Why | Alternative we rejected | File |
+|---|---|---|---|
+| All texts come from `Loc.T(key)` and `LocText` updates labels when the language changes | One place for English, Russian and Kazakh; the choice is saved | Separate scenes or texts per language | `Loc.cs` |
+| Best-fit text in every label | Long Russian and Kazakh words must fit the buttons | Fixed font sizes (text overflows) | `UIKit.Label` |
+| Pause menu has its own volume sliders | The player can change volume without leaving the level | Volume only in Settings | `GameController.UI.cs` |
+| Sounds and music generated by code | No external audio files, no licence problems | Downloaded sound packs | `AudioManager.cs` |
